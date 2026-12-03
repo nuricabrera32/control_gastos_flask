@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Gastos y Calendario</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+  <div class="container">
+    <div class="top-bar">
+      <h1>Control de Gastos</h1>
+      <div class="mes-selector">
+        <label for="selector-mes">Mes:</label>
+        <input type="month" id="selector-mes" value="{{ mes_inicial }}">
+      </div>
+    </div>
+
+    <!-- CALENDARIO INTERACTIVO DEL MES -->
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <span id="titulo-calendario">Calendario</span>
+        <div class="calendar-actions">
+          <button type="button" id="btn-marcar-habiles" class="btn-sec">Marcar Lun-Vie</button>
+          <button type="button" id="btn-limpiar-cal" class="btn-sec">Limpiar</button>
+        </div>
+      </div>
+      <div class="calendar-grid-header">
+        <div>Lun</div>
+        <div>Mar</div>
+        <div>Mié</div>
+        <div>Jue</div>
+        <div>Vie</div>
+        <div class="fin-semana">Sáb</div>
+        <div class="fin-semana">Dom</div>
+      </div>
+      <div id="calendar-days" class="calendar-grid"></div>
+      <p class="calendar-hint">Haz clic en los días del calendario para contar automáticamente los recreos del mes, o edita los números directamente abajo.</p>
+    </div>
+
+    <!-- TABLA 1: RECREOS -->
+    <div class="table-wrapper">
+      <table id="tabla-recreos">
+        <thead>
+          <tr>
+            <th colspan="5" class="header-yellow">RECREOS</th>
+          </tr>
+          <tr>
+            <th>TIPO</th>
+            <th>DÍA</th>
+            <th>TOTAL DÍAS</th>
+            <th>COSTO POR DÍA</th>
+            <th>TOTAL POR DÍA</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-recreos">
+          <tr class="fila-recreo" data-dia-idx="1">
+            <td rowspan="5" class="grupo-label">DÍAS<br>NORMALES</td>
+            <td class="dia-nombre">LUNES</td>
+            <td><input type="number" class="dias" value="3" min="0" step="1"></td>
+            <td><input type="number" class="costo" value="35" min="0" step="0.5"></td>
+            <td class="subtotal-dia">105</td>
+          </tr>
+          <tr class="fila-recreo" data-dia-idx="2">
+            <td class="dia-nombre">MARTES</td>
+            <td><input type="number" class="dias" value="4" min="0" step="1"></td>
+            <td><input type="number" class="costo" value="35" min="0" step="0.5"></td>
+            <td class="subtotal-dia">140</td>
+          </tr>
+          <tr class="fila-recreo" data-dia-idx="3">
+            <td class="dia-nombre">MIÉRCOLES</td>
+            <td><input type="number" class="dias" value="3" min="0" step="1"></td>
+            <td><input type="number" class="costo" value="35" min="0" step="0.5"></td>
+            <td class="subtotal-dia">105</td>
+          </tr>
+          <tr class="fila-recreo" data-dia-idx="4">
+            <td class="dia-nombre">JUEVES</td>
+            <td><input type="number" class="dias" value="3" min="0" step="1"></td>
+            <td><input type="number" class="costo" value="35" min="0" step="0.5"></td>
+            <td class="subtotal-dia">105</td>
+          </tr>
+          <tr class="fila-recreo" data-dia-idx="5">
+            <td class="dia-nombre">VIERNES</td>
+            <td><input type="number" class="dias" value="3" min="0" step="1"></td>
+            <td><input type="number" class="costo" value="35" min="0" step="0.5"></td>
+            <td class="subtotal-dia">105</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="empty-cell"></td>
+            <td class="total-label">TOTAL (BS)</td>
+            <td class="total-value" id="total-recreos">560</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- TABLA 2: PAGOS EXTRA -->
+    <div class="table-wrapper">
+      <table id="tabla-fotocopias">
+        <thead>
+          <tr>
+            <th colspan="2" class="header-yellow">PAGOS EXTRA</th>
+          </tr>
+        </thead>
+        <tbody id="lista-fotocopias"></tbody>
+        <tfoot>
+          <tr>
+            <td class="left-action">
+              <button type="button" id="btn-agregar">+ Agregar pago extra</button>
+            </td>
+            <td class="total-fotocopias-cell">
+              <span class="total-label inline-label">TOTAL (BS)</span>
+              <span class="total-value" id="total-fotocopias">0</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- TABLA 3: RESUMEN FINAL -->
+    <div class="table-wrapper">
+      <table class="tabla-resumen">
+        <tbody>
+          <tr>
+            <td class="total-label">TOTAL (Bs)</td>
+            <td class="total-value" id="subtotal-general">0</td>
+          </tr>
+          <tr class="spacer-row"><td colspan="2"></td></tr>
+          <tr>
+            <td class="descuento-label">DESCUENTO PASANAKU (Bs)</td>
+            <td class="descuento-input-cell">
+              <input type="number" id="descuento-pasanaku" value="150" min="0" step="0.5">
+            </td>
+          </tr>
+          <tr class="spacer-row"><td colspan="2"></td></tr>
+          <tr>
+            <td class="total-label final-text">TOTAL (Bs)</td>
+            <td class="total-value final-text" id="total-final">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions-bar">
+      <span id="estado-guardado" class="estado-texto"></span>
+      <button type="button" id="btn-guardar">Guardar Mes</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
